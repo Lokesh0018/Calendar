@@ -65,8 +65,15 @@ const Calendar = () => {
           </div>
           <div className="dates">
             {dates.map((date, i) => (
-              <div key={i} className="cell">
+              <div key={i} className={`cell ${date === null ? "empty" : ""}`}>
                 {date ? date.date() : ""}
+                {date &&
+                  getEvent(date).map((event, idx) => (
+                    <span key={idx} className="event" style={{ backgroundColor: event.color }}>
+                      {event.title}
+                    </span>
+                  ))
+                }
               </div>
             ))}
           </div>

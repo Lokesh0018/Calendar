@@ -1,0 +1,79 @@
+import React, { useState } from "react";
+import dayjs from "dayjs";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+
+const Calendar = () => {
+  const events = [
+    {
+      date: "2025-11-05",
+      startTime: "00:00",
+      endTime: "01:30",
+      color: "#f6be23",
+      title: "Daily Standup",
+    },
+    {
+      date: "2025-11-12",
+      startTime: "04:30",
+      endTime: "07:30",
+      color: "#f6501e",
+      title: "Weekly Catchup",
+    },
+  ];
+
+  const today = dayjs();
+  const [curMon, setCurMon] = useState(dayjs());
+
+  const days = curMon.daysInMonth();
+  const firstDay = curMon.startOf("month").day();
+
+  const dates = [];
+  for (let i = 0; i < firstDay; i++) dates.push(null);
+  for (let i = 1; i <= days; i++)
+    dates.push(dayjs(new Date(curMon.year(), curMon.month(), i)));
+
+  while (dates.length % 7 !== 0) dates.push(null);
+
+  const prevMonth = () => setCurMon(curMon.subtract(1, "month"));
+  const nextMonth = () => setCurMon(curMon.add(1, "month"));
+
+  const getEvent = (date) => {
+    if (!date) return null;
+    return events.filter((e) => dayjs(e.date).isSame(date, "day"));
+  };
+
+  return (
+    <div className="calendar">
+      <div className="calContainer">
+        <div className="calHeader">
+          <button onClick={prevMonth} className="preBtn">
+            <FaArrowLeft /> Prev
+          </button>
+          <div className="calHead">
+            <span>{curMon.format("MMMM YYYY")}</span>
+            <span>{today.format("DD MMM YYYY")}</span>
+          </div>
+          <button onClick={nextMonth} className="nextBtn">
+            Next <FaArrowRight />
+          </button>
+        </div>
+
+        <div className="calBody">
+          <div className="weekDays" >
+            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+              <div key={d}>{d}</div>
+            ))}
+          </div>
+          <div className="dates">
+            {dates.map((date, i) => (
+              <div key={i} className="cell">
+                {date ? date.date() : ""}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Calendar;
